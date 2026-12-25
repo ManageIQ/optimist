@@ -35,7 +35,7 @@ end
 FLOAT_RE = /^-?((\d+(\.\d+)?)|(\.\d+))([eE][-+]?[\d]+)?$/
 
 ## Regex for parameters
-PARAM_RE = /^-(-|\.$|[^\d\.])/
+PARAM_RE = /\A-(-|\.\z|[^\d\.])/
 
 # Abstract class for a constraint.  Do not use by itself.
 class Constraint
@@ -578,7 +578,7 @@ private
       case args[i]
       when "--" # arg terminator
         return remains += args[(i + 1)..-1]
-      when /^--(\S+?)=(.*)$/ # long argument with equals
+      when /\A--(\S+?)=(.*)\z/m # long argument with equals
         num_params_taken = yield "--#{$1}", [$2]
         if num_params_taken.nil?
           remains << args[i]
@@ -587,7 +587,7 @@ private
           end
         end
         i += 1
-      when /^--(\S+)$/ # long argument
+      when /\A--(\S+)\z/ # long argument
         params = collect_argument_parameters(args, i + 1)
         num_params_taken = yield args[i], params
 
@@ -600,7 +600,7 @@ private
           i += num_params_taken
         end
         i += 1
-      when /^-(\S+)$/ # one or more short arguments
+      when /\A-(\S+)\z/ # one or more short arguments
         short_remaining = []
         shortargs = $1.split(//)
         shortargs.each_with_index do |a, j|

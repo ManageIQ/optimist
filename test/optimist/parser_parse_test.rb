@@ -69,6 +69,21 @@ module Optimist
     assert_raises(VersionNeeded) { parser.parse %w(--arg1 --version) }
   end
 
+  def test_multi_line_values
+    parser.opt :msg, "desc", :type => :string
+    assert_equal "a\nb", parser.parse(["--msg=a\nb"])[:msg]
+    assert_equal "a\n- b", parser.parse(["--msg", "a\n- b"])[:msg]
+    assert_equal "a\n--b", parser.parse(["-m", "a\n--b"])[:msg]
+    assert_equal "a\n", parser.parse(["--msg=a\n"])[:msg]
+  end
+
+  def test_multi_line_leftovers
+    parser.opt :msg, "desc", :type => :string
+    ["a\n--b", "a\n-b", "a\n--b=c"].each do |arg|
+      parser.parse([arg])
+      assert_equal [arg], parser.leftovers
+    end
+  end
 
   private
 
