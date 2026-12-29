@@ -391,7 +391,7 @@ class Parser
         sym = perform_inexact_match(arg, $1)
       end
 
-      next nil if ignore_invalid_options && !sym
+      next nil if !sym && (ignore_invalid_options || @stop_on_unknown)
       handle_unknown_argument(arg, @long.keys, @settings[:suggestions]) unless sym
 
       if given_args.include?(sym) && !@specs[sym].multi?
