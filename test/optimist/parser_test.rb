@@ -931,6 +931,41 @@ Options:
       expected_opts, expected_leftovers
   end
 
+  def test_stop_on_unknown_short_option
+    @p.opt :alpha, "Alpha", :type => :int
+    @p.opt :beta, "Beta", :type => :int
+    @p.stop_on_unknown
+
+    args = %w(-a 2 -c 3 -b 5)
+    opts = @p.parse args
+    assert_equal 2, opts[:alpha]
+    assert_nil opts[:beta]
+    assert_equal %w(-c 3 -b 5), @p.leftovers
+    assert_equal @p.leftovers, args
+  end
+
+  def test_stop_on_unknown_long_option
+    @p.opt :verbose, "Verbose"
+    @p.stop_on_unknown
+
+    [%w(--child value --verbose), %w(--child=value --verbose)].each do |args|
+      opts = @p.parse args.dup
+      refute opts[:verbose]
+      assert_equal args, @p.leftovers
+    end
+  end
+
+  def test_stop_on_unknown_in_short_option_group
+    @p.opt :alpha, "Alpha"
+    @p.opt :beta, "Beta"
+    @p.stop_on_unknown
+
+    opts = @p.parse %w(-acb tail)
+    assert opts[:alpha]
+    refute opts[:beta]
+    assert_equal %w(-cb tail), @p.leftovers
+  end
+
   def test_alternate_args
     args = %w(-a -b -c)
 
